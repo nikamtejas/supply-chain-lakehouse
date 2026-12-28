@@ -41,8 +41,13 @@ INCO = ["EXW", "FCA", "DDP", "CIP", "N/A - From RDC"]
 
 
 def fmt(d: date) -> str:
-    # same style as the source file, e.g. 2-Jun-06
+    # delivery dates in the source file, e.g. 2-Jun-06
     return f"{d.day}-{d.strftime('%b-%y')}"
+
+
+def fmt_us(d: date) -> str:
+    # PQ / PO dates in the source file, e.g. 6/2/06
+    return f"{d.month}/{d.day}/{d.strftime('%y')}"
 
 
 def make_row(i: int, rng: random.Random) -> list[str]:
@@ -58,7 +63,7 @@ def make_row(i: int, rng: random.Random) -> list[str]:
         f"FPQ-{rng.randint(1000, 9999)}", f"SCMS-{rng.randint(10000, 99999)}",
         f"ASN-{rng.randint(1000, 9999)}", rng.choice(COUNTRIES), "PMO - US",
         rng.choice(["Direct Drop", "From RDC"]), rng.choice(INCO), rng.choice(MODES),
-        fmt(po_sent - timedelta(days=rng.randint(5, 40))), fmt(po_sent), fmt(scheduled),
+        fmt_us(po_sent - timedelta(days=rng.randint(5, 40))), fmt_us(po_sent), fmt(scheduled),
         fmt(delivered), fmt(delivered + timedelta(days=rng.randint(0, 3))),
         group, sub, rng.choice(VENDORS), desc, desc.split(",")[0], brand, "", form,
         str(per_pack), str(qty), f"{qty * pack_price:.2f}", f"{pack_price:.2f}",

@@ -32,7 +32,7 @@ def test_date_parsing_and_delay(spark):
         "freight_cost_usd", "line_item_insurance_usd", "_batch_id",
     ]}
     row.update(
-        id="7", po_sent_to_vendor_date="1-May-15", scheduled_delivery_date="2-Jun-15",
+        id="7", po_sent_to_vendor_date="5/1/15", scheduled_delivery_date="2-Jun-15",
         delivered_to_client_date="7-Jun-15", weight_kilograms="200", freight_cost_usd="1,000.50",
         line_item_quantity="10",
     )
@@ -42,6 +42,7 @@ def test_date_parsing_and_delay(spark):
     assert out.scheduled_delivery_date == dt.date(2015, 6, 2)
     assert out.delay_days == 5
     assert out.is_on_time is False
+    assert out.po_sent_date == dt.date(2015, 5, 1)
     assert out.lead_time_days == 37
     assert out.freight_cost_usd == 1000.5
     assert out.freight_cost_per_kg == 5.0025
@@ -53,3 +54,9 @@ def test_quarantine_catches_error_rules(bronze_df):
     assert {"quantity_positive", "vendor_not_null", "country_not_null", "scheduled_date_present"} <= failed
     assert valid.count() + quarantine.count() == 300
     assert valid.where("line_item_quantity <= 0 OR vendor IS NULL").count() == 0
+
+
+def test_po_dates_from_sample_are_parsed(bronze_df):
+    silver = conform(deduplicate(bronze_df))
+    # only the one "N/A - From RDC" row has no PO date
+    assert silver.where("po_sent_date IS NULL").count() == 1

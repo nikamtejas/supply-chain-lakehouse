@@ -18,9 +18,10 @@ from sc_pipeline.quality.rules import SILVER_SHIPMENT_RULES
 SILVER_TABLE = "shipments"
 QUARANTINE_TABLE = "shipments_quarantine"
 
-# Source dates look like "2-Jun-06". Values such as "Date Not Captured" or
-# "Pre-PQ Process" become NULL. The regex guard keeps this safe with ANSI mode on.
+# The source mixes "2-Jun-06" (delivery dates) and "6/2/06" (PQ/PO dates). Values such as
+# "Date Not Captured" or "Pre-PQ Process" become NULL. The regex guards keep this safe with ANSI mode on.
 _DATE_RE = r"^\d{1,2}-[A-Za-z]{3}-\d{2}$"
+_US_DATE_RE = r"^\d{1,2}/\d{1,2}/\d{2}$"
 _NUMBER_RE = r"^-?\d+(\.\d+)?$"
 
 
@@ -35,7 +36,9 @@ def clean_str(col: str) -> Column:
 
 def parse_date(col: str) -> Column:
     c = F.trim(F.col(col))
-    return F.when(c.rlike(_DATE_RE), F.to_date(c, "d-MMM-yy"))
+    return F.when(c.rlike(_DATE_RE), F.to_date(c, "d-MMM-yy")).when(
+        c.rlike(_US_DATE_RE), F.to_date(c, "M/d/yy")
+    )
 
 
 def parse_number(col: str, dtype: str = "double") -> Column:
