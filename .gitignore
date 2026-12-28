@@ -1,0 +1,23 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ipynb_checkpoints/
+.DS_Store
+.idea/
+.vscode/
+*.egg-info/
+dist/
+build/
+
+# local lakehouse output and downloaded raw data
+lakehouse/
+spark-warehouse/
+metastore_db/
+derby.log
+data/raw/
+
+# secrets
+.env
+*.pbix.bak

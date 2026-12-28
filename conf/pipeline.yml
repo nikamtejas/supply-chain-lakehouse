@@ -1,0 +1,25 @@
+# Pipeline configuration. Values can be overridden with environment variables
+# (SC_STORAGE_ACCOUNT, SC_CONTAINER, SC_BASE_PATH, SC_TABLE_FORMAT).
+
+source:
+  name: usaid_scms_shipments
+  # Public "Supply Chain Shipment Pricing Data" (USAID SCMS), catalog.data.gov
+  landing_path: landing/shipments
+  file_pattern: "*.csv"
+
+storage:
+  storage_account: sclakehousedev
+  container: lakehouse
+  # leave empty to build abfss://<container>@<account>.dfs.core.windows.net
+  base_path: ""
+  table_format: delta
+
+layers:
+  bronze: bronze
+  silver: silver
+  gold: gold
+  ops: ops
+
+quality:
+  # fail the run if more than this share of rows end up in quarantine
+  max_quarantine_ratio: 0.05
