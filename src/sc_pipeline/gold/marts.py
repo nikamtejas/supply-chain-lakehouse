@@ -99,8 +99,10 @@ def _delivery_kpis() -> list[Column]:
         F.count("*").alias("shipment_lines"),
         F.sum(F.when(delivered, 1).otherwise(0)).alias("delivered_lines"),
         F.round(
-            F.sum(F.when(F.col("is_on_time"), 1).otherwise(0))
-            / F.nullif(F.sum(F.when(delivered, 1).otherwise(0)), F.lit(0)),
+            F.try_divide(
+                F.sum(F.when(F.col("is_on_time"), 1).otherwise(0)),
+                F.sum(F.when(delivered, 1).otherwise(0)),
+            ),
             4,
         ).alias("on_time_rate"),
         F.round(F.avg("delay_days"), 2).alias("avg_delay_days"),
@@ -111,9 +113,9 @@ def _delivery_kpis() -> list[Column]:
         F.round(F.sum("freight_cost_usd"), 2).alias("total_freight_usd"),
         # freight per kg only over lines where both values are known
         F.round(
-            F.sum(F.when(F.col("weight_kg") > 0, F.col("freight_cost_usd")))
-            / F.nullif(
-                F.sum(F.when(F.col("freight_cost_usd").isNotNull(), F.col("weight_kg"))), F.lit(0)
+            F.try_divide(
+                F.sum(F.when(F.col("weight_kg") > 0, F.col("freight_cost_usd"))),
+                F.sum(F.when(F.col("freight_cost_usd").isNotNull(), F.col("weight_kg"))),
             ),
             4,
         ).alias("freight_cost_per_kg"),
