@@ -1,7 +1,7 @@
 """Gold: star schema and KPI tables consumed by Power BI."""
 from __future__ import annotations
 
-from pyspark.sql import DataFrame, SparkSession
+from pyspark.sql import Column, DataFrame, SparkSession
 from pyspark.sql import functions as F
 
 from sc_pipeline.config import PipelineConfig
@@ -19,7 +19,7 @@ class GoldQualityError(RuntimeError):
     pass
 
 
-def date_key(col: str) -> F.Column:
+def date_key(col: str) -> Column:
     return F.date_format(col, "yyyyMMdd").cast("int")
 
 
@@ -93,7 +93,7 @@ def build_fact_shipment(silver: DataFrame) -> DataFrame:
     )
 
 
-def _delivery_kpis() -> list[F.Column]:
+def _delivery_kpis() -> list[Column]:
     delivered = F.col("delay_days").isNotNull()
     return [
         F.count("*").alias("shipment_lines"),
