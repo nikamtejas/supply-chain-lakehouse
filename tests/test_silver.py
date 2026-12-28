@@ -1,6 +1,7 @@
 import datetime as dt
 
 from pyspark.sql import Row
+from pyspark.sql import functions as F
 
 from sc_pipeline.silver.transform import build_silver, conform, deduplicate
 
@@ -35,7 +36,7 @@ def test_date_parsing_and_delay(spark):
         delivered_to_client_date="7-Jun-15", weight_kilograms="200", freight_cost_usd="1,000.50",
         line_item_quantity="10",
     )
-    df = spark.createDataFrame([Row(**row)]).withColumn("_ingest_ts", __import__("pyspark.sql.functions", fromlist=["x"]).current_timestamp())
+    df = spark.createDataFrame([Row(**row)]).withColumn("_ingest_ts", F.current_timestamp())
     out = conform(df).collect()[0]
     assert out.scheduled_delivery_date == dt.date(2015, 6, 2)
     assert out.delay_days == 5

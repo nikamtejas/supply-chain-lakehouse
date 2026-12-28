@@ -29,6 +29,11 @@ def spark():
 
 
 @pytest.fixture(scope="session")
+def sample_csv():
+    return SAMPLE
+
+
+@pytest.fixture(scope="session")
 def bronze_df(spark):
     return add_ingest_metadata(normalize_columns(read_landing(spark, str(SAMPLE))), "test")
 

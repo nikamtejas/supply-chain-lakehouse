@@ -4,11 +4,9 @@ from sc_pipeline.bronze import ingest
 from sc_pipeline.gold import marts
 from sc_pipeline.silver import transform
 
-from conftest import SAMPLE
 
-
-def test_end_to_end_parquet(spark, local_cfg):
-    shutil.copy(SAMPLE, local_cfg.landing)
+def test_end_to_end_parquet(spark, local_cfg, sample_csv):
+    shutil.copy(sample_csv, local_cfg.landing)
     assert ingest.run(spark, local_cfg)["rows"] == 302
     silver = transform.run(spark, local_cfg)
     assert silver["quarantined"] == 4
