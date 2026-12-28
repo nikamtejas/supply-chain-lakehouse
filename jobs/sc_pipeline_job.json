@@ -1,0 +1,68 @@
+{
+  "name": "sc-pipeline-daily",
+  "schedule": {
+    "quartz_cron_expression": "0 0 5 * * ?",
+    "timezone_id": "Europe/Berlin",
+    "pause_status": "UNPAUSED"
+  },
+  "email_notifications": {
+    "on_failure": ["tejasnikam4515@gmail.com"]
+  },
+  "max_concurrent_runs": 1,
+  "job_clusters": [
+    {
+      "job_cluster_key": "sc_cluster",
+      "new_cluster": {
+        "spark_version": "15.4.x-scala2.12",
+        "node_type_id": "Standard_DS3_v2",
+        "num_workers": 1,
+        "spark_conf": {
+          "spark.sql.session.timeZone": "UTC"
+        }
+      }
+    }
+  ],
+  "tasks": [
+    {
+      "task_key": "bronze_ingest",
+      "job_cluster_key": "sc_cluster",
+      "notebook_task": {
+        "notebook_path": "notebooks/01_bronze_ingest",
+        "source": "GIT"
+      }
+    },
+    {
+      "task_key": "silver_transform",
+      "depends_on": [{ "task_key": "bronze_ingest" }],
+      "job_cluster_key": "sc_cluster",
+      "notebook_task": {
+        "notebook_path": "notebooks/02_silver_transform",
+        "source": "GIT"
+      }
+    },
+    {
+      "task_key": "gold_marts",
+      "depends_on": [{ "task_key": "silver_transform" }],
+      "job_cluster_key": "sc_cluster",
+      "notebook_task": {
+        "notebook_path": "notebooks/03_gold_marts",
+        "source": "GIT"
+      }
+    },
+    {
+      "task_key": "dq_report",
+      "depends_on": [{ "task_key": "gold_marts" }],
+      "run_if": "ALL_DONE",
+      "job_cluster_key": "sc_cluster",
+      "notebook_task": {
+        "notebook_path": "notebooks/04_dq_report",
+        "source": "GIT"
+      }
+    }
+  ],
+  "git_source": {
+    "git_url": "https://github.com/Tejx27/supply-chain-lakehouse",
+    "git_provider": "gitHub",
+    "git_branch": "main"
+  }
+}
